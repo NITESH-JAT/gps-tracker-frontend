@@ -1,20 +1,28 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import AppNavigator from './src/navigation/AppNavigator';
+import { initLocalDB } from './src/services/databaseService';
+import NetInfo from "@react-native-community/netinfo";
+import { syncOfflineData } from './src/services/syncService';
 
 export default function App() {
+  useEffect(() => {
+  initLocalDB();
+
+  // Listen for internet connection coming back
+  const unsubscribe = NetInfo.addEventListener(state => {
+    if (state.isConnected) {
+      console.log("Internet is back! Syncing...");
+      syncOfflineData();
+    }
+  });
+
+  return () => unsubscribe();
+}, []);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <AppNavigator />
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

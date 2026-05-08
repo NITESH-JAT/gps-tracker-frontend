@@ -1,0 +1,1 @@
+export const BASE_URL = 'https://gps-tracker-backend-5zzo.onrender.com/api';
